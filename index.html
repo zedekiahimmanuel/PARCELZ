@@ -84,9 +84,9 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 /* Personal details are positioned over the transparent lower section of each letter. */
 .letter-composite{position:relative;width:100%;line-height:0;overflow:hidden}
 .letter-composite .letter-template{display:block;width:100%;height:auto;position:relative;z-index:2}
-.letter-photo{position:absolute;z-index:1;left:17%;top:73%;width:22%;height:16%;object-fit:cover;object-position:center 22%;clip-path:polygon(0 2%,4% 0,100% 0,100% 100%,0 100%);transform-origin:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-drag:none}.letter-photo:active{cursor:grabbing}.result-crop-tools{margin:14px 0 0;padding:14px 16px;background:#fbfcf8;border:1px solid #e1e7dc}.result-crop-tools .crop-title{margin-bottom:6px}.result-crop-tools .crop-help{margin:0 0 10px}
-.letter-recipient{position:absolute;z-index:3;left:40%;top:71%;width:43%;height:16%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:38px;line-height:.98;overflow:hidden;overflow-wrap:anywhere;padding:0 2%;}
-.letter-handle{position:absolute;z-index:5;left:8%;top:91%;width:27%;height:4.5%;border-radius:999px;background:#03210e;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(6px,1.9vw,10px);font-weight:400;line-height:1;white-space:nowrap;overflow:hidden;padding:0 5px;}
+.letter-photo{position:absolute;z-index:1;left:6.2%;top:58.8%;width:35%;height:36.3%;object-fit:cover;object-position:center 22%;clip-path:none;transform-origin:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-drag:none}.letter-photo:active{cursor:grabbing}.result-crop-tools{margin:14px 0 0;padding:14px 16px;background:#fbfcf8;border:1px solid #e1e7dc}.result-crop-tools .crop-title{margin-bottom:6px}.result-crop-tools .crop-help{margin:0 0 10px}
+.letter-recipient{position:absolute;z-index:3;left:41.5%;top:73.5%;width:51%;height:21%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:clamp(20px,6.2vw,34px);line-height:.98;overflow:hidden;overflow-wrap:anywhere;padding:0 3%;}
+.letter-handle{position:absolute;z-index:5;left:10.2%;top:90.6%;width:26.5%;height:3.8%;border-radius:999px;background:#50158b;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(9px,2.3vw,15px);font-weight:400;line-height:1;white-space:nowrap;overflow:hidden;padding:0 5px;}
 
 .letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
 .download{height:50px;width:100%;margin-top:22px;border:0;border-radius:999px;background:var(--forest);color:#fff;font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:background .2s,transform .2s}
@@ -190,7 +190,7 @@ function showRandomLetterTemplate(){
  const file=picInput.files&&picInput.files[0];
  if(file){if(activeLetterObjectUrl)URL.revokeObjectURL(activeLetterObjectUrl);activeLetterObjectUrl=URL.createObjectURL(file);photo.src=activeLetterObjectUrl;photo.draggable=false;photo.addEventListener('load',()=>updateCrop(),{once:true});}
  composite.appendChild(photo);
- const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=38;recipient.style.fontSize=size+'px';while((recipient.scrollWidth>recipient.clientWidth+1||recipient.scrollHeight>recipient.clientHeight+1)&&size>24){size-=1;recipient.style.fontSize=size+'px'};});
+ const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=38;recipient.style.fontSize=size+'px';while((recipient.scrollWidth>recipient.clientWidth+1||recipient.scrollHeight>recipient.clientHeight+1)&&size>16){size-=1;recipient.style.fontSize=size+'px'};});
  const handle=document.createElement('div');handle.className='letter-handle';handle.textContent='@'+activeUsername;composite.appendChild(handle);
  frame.appendChild(composite);
 }
@@ -218,7 +218,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
  const canvas=document.createElement('canvas');canvas.width=template.naturalWidth;canvas.height=template.naturalHeight;const ctx=canvas.getContext('2d');
  try{
   await document.fonts.load('400 32px Tempting');await document.fonts.load('400 16px Poppins');
-  const drawPhoto=(im)=>{const x=canvas.width*.17,y=canvas.height*.73,w=canvas.width*.22,h=canvas.height*.16;const box={w:canvas.width*.22,h:canvas.height*.16};const base=Math.max(box.w/im.naturalWidth,box.h/im.naturalHeight);const sourceW=box.w/(base*cropScale),sourceH=box.h/(base*cropScale);const centerX=im.naturalWidth/2-cropX/(base*cropScale),centerY=im.naturalHeight/2-cropY/(base*cropScale);const sx=Math.max(0,Math.min(im.naturalWidth-sourceW,centerX-sourceW/2)),sy=Math.max(0,Math.min(im.naturalHeight-sourceH,centerY-sourceH/2));ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sourceW,sourceH,x,y,w,h);ctx.restore()}
+  const drawPhoto=(im)=>{const x=canvas.width*.062,y=canvas.height*.588,w=canvas.width*.35,h=canvas.height*.363;const box={w:canvas.width*.35,h:canvas.height*.363};const base=Math.max(box.w/im.naturalWidth,box.h/im.naturalHeight);const sourceW=box.w/(base*cropScale),sourceH=box.h/(base*cropScale);const centerX=im.naturalWidth/2-cropX/(base*cropScale),centerY=im.naturalHeight/2-cropY/(base*cropScale);const sx=Math.max(0,Math.min(im.naturalWidth-sourceW,centerX-sourceW/2)),sy=Math.max(0,Math.min(im.naturalHeight-sourceH,centerY-sourceH/2));ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sourceW,sourceH,x,y,w,h);ctx.restore()}
   if(photo&&photo.complete&&photo.naturalWidth)drawPhoto(photo);
   ctx.drawImage(template,0,0,canvas.width,canvas.height);
   const recipient=document.querySelector('#letterFrame .letter-recipient');
@@ -230,7 +230,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
   while(ctx.measureText(name).width>nw*.94&&fs>30){fs-=1;ctx.font=fs+'px Tempting'}
   if(ctx.measureText(name).width<=nw*.94){ctx.fillText(name,nx+nw/2,ny+nh/2,nw*.94)}else{const words=name.split(/\s+/);let lines=[],line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>nw*.94&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const lineH=fs*.92,total=lineH*lines.length;lines.forEach((part,i)=>ctx.fillText(part,nx+nw/2,ny+nh/2-total/2+lineH*(i+.5),nw*.94))}
   const handle=document.querySelector('#letterFrame .letter-handle')?.textContent||'';
-  const hx=canvas.width*.08,hy=canvas.height*.91,hw=canvas.width*.27,hh=canvas.height*.045;
+  const hx=canvas.width*.102,hy=canvas.height*.906,hw=canvas.width*.265,hh=canvas.height*.038;
   ctx.fillStyle='#03210e';ctx.beginPath();ctx.roundRect(hx,hy,hw,hh,hh/2);ctx.fill();
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';let hfs=canvas.width*.021;ctx.font=hfs+'px Poppins';while(ctx.measureText(handle).width>hw*.9&&hfs>5){hfs-=.5;ctx.font=hfs+'px Poppins'}ctx.fillText(handle,hx+hw/2,hy+hh/2,hw*.9);
   const a=document.createElement('a');a.download='parcelz-letter.png';a.href=canvas.toDataURL('image/png');a.click();
