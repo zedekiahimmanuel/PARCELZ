@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173d2c">
+<title>parcelz — a little year-end letter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Tempting';src:url('./Tempting%20-%20PERSONAL%20USE%20ONLY.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap}
+:root{--forest:#173d2c;--deep:#102c20;--moss:#71866a;--sage:#b9c6a8;--cream:#f4f0e5;--paper:#fffdf6;--ink:#26392d;--line:#d8ddce;--orange:#c77a4b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--forest)}body{min-height:100svh;overflow-x:hidden}body.in-page{background:#fff!important}
+button,input{font:inherit}button{cursor:pointer}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.14;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E")}
+.shell{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;padding:28px 18px}
+.cover{width:min(100%,760px);min-height:590px;background:var(--cream);border:1px solid #d4d4c3;box-shadow:0 24px 80px #071b1280;position:relative;padding:clamp(28px,6vw,64px);overflow:hidden}
+.cover:before{content:"";position:absolute;inset:12px;border:1px solid #d7d9c9;pointer-events:none}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:10px 14px 0;position:relative;z-index:1;color:#607563;font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+.mark{display:flex;align-items:center;gap:8px}.mark i{width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block}
+.cover-content{position:relative;z-index:1;max-width:560px;margin:clamp(54px,10vh,100px) auto 0;text-align:center}
+.eyebrow{font:11px 'DM Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#71816b;margin-bottom:24px}
+h1{font-family:'Poppins',sans-serif;color:var(--forest);font-size:clamp(30px,5.4vw,52px);line-height:1.24;letter-spacing:-.055em;font-weight:400;margin:0 auto 32px}
+h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:block}
+.envelope-wrap{display:flex;justify-content:center;margin:10px auto 0}
+.envelope{width:210px;height:142px;border:0;background:transparent;position:relative;filter:drop-shadow(0 10px 12px #173d2c20);transition:transform .25s}
+.envelope:hover{transform:translateY(-5px) rotate(-1deg)}.env-back{position:absolute;inset:12px 0 0;background:#d4ddc9;border:1px solid #aab99e;border-radius:3px;z-index:0}
+.env-paper{position:absolute;left:19px;right:19px;top:25px;height:100px;background:#fffdf7;border:1px solid #d9d6c7;z-index:1;opacity:0;transform:translateY(0);transition:transform .55s cubic-bezier(.22,.75,.25,1),opacity .3s ease;display:grid;place-items:start center;padding-top:18px;color:#65765e;font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.env-front{position:absolute;inset:48px 0 0;background:#a9b99e;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:0 0 3px 3px;z-index:2}
+.env-flap{position:absolute;left:0;right:0;top:12px;height:72px;background:#bdcbb2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .55s cubic-bezier(.22,.75,.25,1);z-index:4;backface-visibility:hidden}
+.seal{position:absolute;z-index:5;left:50%;top:72px;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:16px;box-shadow:0 2px 5px #0002}
+.tap-hint{margin:16px 0 0;color:#71816b;font:10px 'DM Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
+.cover-footer{position:absolute;bottom:38px;left:32px;right:32px;max-width:calc(100% - 64px);margin:0 auto;padding:0 8px;box-sizing:border-box;text-align:center;color:#87927e;font:10px 'DM Mono',monospace;letter-spacing:.08em;line-height:1.5;overflow-wrap:anywhere}
+.corner{position:absolute;width:60px;height:60px;border-color:#b6c2ab;opacity:.75}.corner.a{top:32px;left:32px;border-top:1px solid;border-left:1px solid}.corner.b{right:32px;bottom:32px;border-right:1px solid;border-bottom:1px solid}
+.sticker{position:absolute;color:#78906f;font-size:27px}.sticker.one{right:12%;top:33%;animation:starDrift 5s ease-in-out infinite}.sticker.two{left:10%;bottom:22%;font-size:21px;color:#bd805d}
+.starfall{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.falling-star{position:absolute;top:-32px;left:var(--x);color:#78906f;font-size:var(--size);line-height:1;opacity:0;animation:starFall var(--duration) linear var(--delay) infinite;will-change:transform,opacity;text-shadow:0 1px 3px #78906f22}
+@keyframes starFall{0%{transform:translate3d(0,-35px,0) rotate(0deg);opacity:0}10%{opacity:var(--opacity)}85%{opacity:var(--opacity)}100%{transform:translate3d(var(--drift),650px,0) rotate(220deg);opacity:0}}
+@keyframes starDrift{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(8px) rotate(24deg)}}
+@media(prefers-reduced-motion:reduce){.falling-star,.sticker.one{animation:none!important;display:none}}
+.page{position:fixed;inset:0;width:100vw;height:100svh;min-height:100svh;z-index:50;background:#fff!important;background-color:#fff!important;display:none;overflow-y:auto;opacity:1;transform:none}
+.page.active{display:block;opacity:1;transform:none}
+.page-inner{min-height:100svh;width:min(100%,680px);margin:auto;padding:clamp(28px,7vw,70px) 24px 48px;display:flex;flex-direction:column;align-items:center}
+.page-top{width:100%;display:flex;justify-content:space-between;align-items:center;color:#778674;font:10px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+.page-top .brand{color:var(--forest);font-weight:500}
+.step-label{margin-top:clamp(70px,13vh,120px);margin-bottom:30px;font:10px 'DM Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#81907a}
+.page h2{font-family:'Poppins',sans-serif;font-size:clamp(26px,5vw,38px);font-weight:500;letter-spacing:-.045em;color:var(--forest);text-align:center;margin:14px 0 10px}
+.subcopy{font-size:13px;color:#839080;text-align:center;margin:0 0 36px}
+.form-card{width:min(100%,420px);padding:28px;background:#fbfcf8;border:1px solid #e1e7dc;box-shadow:0 12px 34px #173d2c0b;position:relative}
+.form-card:before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(-1deg);width:76px;height:14px;background:#dce5d3b8}
+.field-label{display:block;font:700 10px 'Poppins',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6e806b;margin:0 0 10px}
+.username-box{height:56px;display:flex;align-items:center;border:1px solid #cbd6c4;background:white;padding:0 16px;gap:7px;transition:border .2s}
+.username-box:focus-within{border-color:var(--forest);box-shadow:0 0 0 3px #173d2c12}
+.at{font-family:'Poppins',sans-serif;font-size:18px;color:#87967f}
+.username-box input{border:0;outline:0;width:100%;background:transparent;color:var(--forest);font-family:'Poppins',sans-serif;font-size:15px}
+.action{width:100%;height:50px;border:0;border-radius:999px;background:var(--forest);color:#fff;font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;margin-top:18px;transition:background .2s,transform .2s}
+.action:hover{background:#28563e;transform:translateY(-1px)}.action:disabled{opacity:.45;cursor:not-allowed}
+.back{margin-top:20px;border:0;background:none;color:#82907c;font:10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:10px}
+.form-note{font-size:11px;line-height:1.6;color:#8a9585;text-align:center;margin:20px 0 0}
+.name-input,.pic-input{width:100%;height:52px;border:1px solid #cbd6c4;background:white;padding:0 14px;outline:none;color:var(--forest);font-family:'Poppins',sans-serif;font-size:14px;margin-bottom:22px}
+.name-input:focus,.pic-input:focus{border-color:var(--forest);box-shadow:0 0 0 3px #173d2c12}
+.upload-box{width:132px;height:132px;margin:-2px 0 22px;border:1px dashed #aebda7;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;cursor:pointer;color:#788975;transition:background .2s,border-color .2s}
+.upload-box:hover{background:#f7f9f4;border-color:var(--forest)}
+.pic-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;margin:0;padding:0}
+.upload-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid #d7e0d2;border-radius:50%;color:var(--forest)}
+.upload-mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.upload-copy{font:9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.preview{display:none;width:132px;height:132px;object-fit:cover;margin:-8px 0 20px;border:1px solid #dce3d6}
+.letter-area{width:min(100%,420px);margin-top:34px}
+.letter-frame{aspect-ratio:3/4;width:100%;background:#fff;border:1px solid #e0e5dc;box-shadow:0 14px 40px #173d2c12;position:relative;overflow:hidden}
+.letter-frame:before,.letter-frame:after{content:"";position:absolute;width:22px;height:22px;border-color:#d8e0d3;opacity:.9}
+.letter-frame:before{top:14px;left:14px;border-top:1px solid;border-left:1px solid}.letter-frame:after{bottom:14px;right:14px;border-bottom:1px solid;border-right:1px solid}
+.letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
+.download{height:50px;width:100%;margin-top:22px;border:0;border-radius:999px;background:var(--forest);color:#fff;font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:background .2s,transform .2s}
+.download:hover{background:#28563e;transform:translateY(-1px)}
+.letter-area .back{display:block;margin:20px auto 0}
+@media(max-width:520px){.topline{margin:10px 12px 0;font-size:9px;letter-spacing:.12em}.cover-content{padding-left:12px;padding-right:12px}h1{max-width:100%}.shell{padding:14px}.cover{min-height:calc(100svh - 28px);padding:30px 22px}.cover-content{margin-top:clamp(70px,15vh,130px)}.cover-footer{bottom:27px}.corner.a{top:24px;left:24px}.corner.b{right:24px;bottom:24px}.sticker.one{right:7%;top:36%}.sticker.two{left:7%;bottom:20%}.form-card{padding:24px 20px}}
+/* Condensed type is reserved for buttons only. */
+.action,.download,.back{font-family:'Roboto Condensed','Arial Narrow',sans-serif!important}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<main class="shell" id="coverShell">
+<section class="cover" aria-label="Parcelz welcome">
+<div class="corner a"></div><div class="corner b"></div><div class="starfall" id="starfall" aria-hidden="true"></div>
+<div class="topline"><span class="mark"><i></i> parcelz</span><span>no. 001 / year-end edition</span></div>
+<div class="cover-content">
+<div class="eyebrow">a little something for you</div>
+<h1><span class="medium">2026 is almost over.</span><span class="regular">What's waiting here?</span></h1>
+<div class="envelope-wrap">
+<button class="envelope" id="openEnvelope" aria-label="Open the letter">
+<span class="env-back"></span><span class="env-paper">A LITTLE NOTE FOR YOU</span><span class="env-flap"></span><span class="env-front"></span><span class="seal">✳</span>
+</button>
+</div>
+<p class="tap-hint">tap to open your letter</p>
+</div>
+<span class="sticker one">✳</span><span class="sticker two">✿</span>
+<div class="cover-footer">MADE WITH A LITTLE EXTRA LOVE<br>DECEMBER 2026</div>
+</section>
+</main>
+
+<section class="page" id="usernamePage">
+<div class="page-inner">
+<div class="page-top"><span class="brand">✳ parcelz</span><span>01 — identify your parcel</span></div>
+<div class="step-label">before we begin</div>
+<p class="subcopy">Let's find the little parcel that belongs to you.</p>
+<form class="form-card" id="usernameForm">
+<label class="field-label" for="username">X username</label>
+<div class="username-box"><span class="at">@</span><input id="username" name="username" type="text" placeholder="your username" autocomplete="off" autocapitalize="none" spellcheck="false" required></div>
+<button class="action" type="submit">CONTINUE</button>
+</form>
+<button class="back" type="button" data-back="cover">← back to cover</button>
+</div>
+</section>
+
+<section class="page" id="detailsPage">
+<div class="page-inner">
+<div class="page-top"><span class="brand">✳ parcelz</span><span>02 — a little introduction</span></div>
+<div class="step-label">one more thing</div>
+<h2>let's make this yours</h2>
+<p class="subcopy">Add your name and a picture before opening your parcel.</p>
+<form class="form-card" id="detailsForm">
+<label class="field-label" for="yourName">your name</label>
+<input class="name-input" id="yourName" type="text" placeholder="Sule freekitiew" required>
+<label class="field-label" for="yourPic">your pic</label>
+<label class="upload-box" for="yourPic"><input class="pic-input" id="yourPic" type="file" accept="image/*" required><span class="upload-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v2A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg></span><span class="upload-copy">upload a picture</span></label>
+<img class="preview" id="picPreview" alt="Your selected picture preview">
+<button class="action" type="submit">CONTINUE</button>
+</form>
+<button class="back" type="button" data-back="username">← back</button>
+</div>
+</section>
+
+<section class="page" id="letterPage">
+<div class="page-inner">
+<div class="page-top"><span class="brand">✳ parcelz</span><span>03 — just for you</span></div>
+<div class="step-label">your parcel has arrived</div>
+<h2>a letter for you</h2>
+<p class="subcopy" id="letterGreeting">A little space for something heartfelt.</p>
+<div class="letter-area">
+<div class="letter-frame" id="letterFrame" aria-label="Empty letter frame"></div>
+
+<button class="download" id="downloadLetter" type="button">↓ &nbsp; Download this letter</button>
+<button class="back" type="button" data-back="cover">← back to cover</button>
+</div>
+</div>
+</section>
+<script>
+const starfall=document.getElementById('starfall');
+if(starfall){const glyphs=['✳','✦','✧','✳','✧'];for(let i=0;i<22;i++){const star=document.createElement('span');star.className='falling-star';star.textContent=glyphs[i%glyphs.length];star.style.setProperty('--x',(3+Math.random()*94)+'%');star.style.setProperty('--size',(9+Math.random()*12)+'px');star.style.setProperty('--duration',(8+Math.random()*11)+'s');star.style.setProperty('--delay',(-Math.random()*18)+'s');star.style.setProperty('--drift',(-35+Math.random()*70)+'px');star.style.setProperty('--opacity',(0.35+Math.random()*0.45).toFixed(2));starfall.appendChild(star)}}
+const pages={username:document.getElementById('usernamePage'),details:document.getElementById('detailsPage'),letter:document.getElementById('letterPage')};
+const cover=document.getElementById('coverShell');
+function showPage(name){if(name==='cover'){const current=Object.values(pages).find(p=>p.classList.contains('active'));if(current){current.style.transition='opacity .4s ease';current.style.opacity='0';setTimeout(()=>{current.classList.remove('active','show');current.style.display='none';current.style.opacity='1';current.style.transition=''},420)}document.body.classList.remove('in-page');cover.style.display='grid';cover.style.opacity='0';const envelope=document.getElementById('openEnvelope');envelope.querySelector('.env-flap').style.transform='';envelope.querySelector('.env-paper').style.transform='translateY(0)';envelope.querySelector('.env-paper').style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{cover.style.transition='opacity .45s ease';cover.style.opacity='1'}));return}Object.values(pages).forEach(p=>{p.classList.remove('active','show');p.style.display='none';p.style.opacity='1'});const p=pages[name];if(!p)return;document.body.classList.add('in-page');cover.style.display='none';cover.style.opacity='1';p.style.display='block';p.style.background='#fff';p.classList.add('active');if(name==='username'){setTimeout(()=>usernameInput.focus({preventScroll:true}),80)}}
+document.getElementById('openEnvelope').addEventListener('click',()=>{const b=document.getElementById('openEnvelope');b.querySelector('.env-flap').style.transform='rotateX(180deg)';b.querySelector('.env-paper').style.opacity='1';b.querySelector('.env-paper').style.transform='translateY(-42px)';setTimeout(()=>showPage('username'),300)});
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.back)));
+const usernameInput=document.getElementById('username');
+let activeUsername='';
+/* Temporary demonstration routing only. Replace this map with the real username database later. */
+const demoUsers={bseonghwa:{registered:true},seonfhwa:{registered:false}};
+document.getElementById('usernameForm').addEventListener('submit',e=>{e.preventDefault();activeUsername=usernameInput.value.trim().replace(/^@+/, '').toLowerCase();if(!activeUsername){usernameInput.focus();return}const record=demoUsers[activeUsername];if(record&&record.registered){document.getElementById('letterGreeting').textContent='A little space for something heartfelt, @'+activeUsername+'.';showPage('letter')}else{showPage('details')}});
+const picInput=document.getElementById('yourPic'),preview=document.getElementById('picPreview');
+picInput.addEventListener('change',()=>{const file=picInput.files&&picInput.files[0];if(!file){preview.style.display='none';return}preview.src=URL.createObjectURL(file);preview.style.display='block'});
+document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showPage('letter')});
+document.getElementById('downloadLetter').addEventListener('click',()=>{const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200;const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,900,1200);ctx.strokeStyle='#d8e0d3';ctx.lineWidth=2;ctx.strokeRect(34,34,832,1132);ctx.beginPath();ctx.moveTo(66,66);ctx.lineTo(112,66);ctx.moveTo(66,66);ctx.lineTo(66,112);ctx.moveTo(834,1134);ctx.lineTo(834,1088);ctx.moveTo(834,1134);ctx.lineTo(788,1134);ctx.stroke();const a=document.createElement('a');a.download='parcelz-letter.png';a.href=canvas.toDataURL('image/png');a.click()});
+</script>
+</body>
+</html>
