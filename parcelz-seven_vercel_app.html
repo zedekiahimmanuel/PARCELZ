@@ -71,6 +71,13 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 .letter-frame{width:100%;background:transparent;border:0;box-shadow:none;position:relative;overflow:hidden;line-height:0}
 .letter-frame:before,.letter-frame:after{content:none!important}
 .letter-frame img{display:block;width:100%;height:auto;object-fit:contain;border:0;box-shadow:none}
+/* Personal details are positioned over the transparent lower section of each letter. */
+.letter-composite{position:relative;width:100%;line-height:0;overflow:hidden}
+.letter-composite .letter-template{display:block;width:100%;height:auto;position:relative;z-index:2}
+.letter-photo{position:absolute;z-index:1;left:8%;top:72%;width:27%;height:18%;object-fit:cover;object-position:center 30%;}
+.letter-recipient{position:absolute;z-index:3;left:39%;top:76%;width:53%;height:13%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:clamp(12px,4.2vw,25px);line-height:1.05;overflow:hidden;overflow-wrap:anywhere;padding:0 2%;}
+.letter-handle{position:absolute;z-index:4;left:8%;top:91%;width:27%;height:4.5%;border-radius:999px;background:#03210e;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(6px,1.9vw,10px);font-weight:400;line-height:1;white-space:nowrap;overflow:hidden;padding:0 5px;}
+
 .letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
 .download{height:50px;width:100%;margin-top:22px;border:0;border-radius:999px;background:var(--forest);color:#fff;font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:background .2s,transform .2s}
 .download:hover{background:#28563e;transform:translateY(-1px)}
@@ -158,15 +165,50 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 const usernameInput=document.getElementById('username');
 let activeUsername='';
 let activeLetterTemplate=null;
+let activeLetterObjectUrl=null;
 const letterTemplates=['https://i.postimg.cc/bdcK2LcW/ucapan-new-year-yellow.png','https://i.postimg.cc/6TJDGzJk/ucapan-new-year-red.png','https://i.postimg.cc/hhWH7MRR/ucapan-new-year-purple.png','https://i.postimg.cc/fkn605n6/ucapan-new-year-blye.png','https://i.postimg.cc/F152JG5w/ucapan-new-year.png'];
-function showRandomLetterTemplate(){const frame=document.getElementById('letterFrame');activeLetterTemplate=letterTemplates[Math.floor(Math.random()*letterTemplates.length)];frame.replaceChildren();const img=new Image();img.alt='New Year letter template';img.decoding='async';img.onload=()=>{frame.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};img.src=activeLetterTemplate;frame.appendChild(img);}
-/* Temporary demonstration routing only. Replace this map with the real username database later. */
-const demoUsers={bseonghwa:{registered:true},seonfhwa:{registered:false}};
-document.getElementById('usernameForm').addEventListener('submit',e=>{e.preventDefault();activeUsername=usernameInput.value.trim().replace(/^@+/, '').toLowerCase();if(!activeUsername){usernameInput.focus();return}const record=demoUsers[activeUsername];if(record&&record.registered){document.getElementById('letterGreeting').textContent='A little space for something heartfelt, @'+activeUsername+'.';showRandomLetterTemplate();showPage('letter')}else{showPage('details')}});
+function showRandomLetterTemplate(){
+ const frame=document.getElementById('letterFrame');
+ activeLetterTemplate=letterTemplates[Math.floor(Math.random()*letterTemplates.length)];
+ frame.replaceChildren();
+ const composite=document.createElement('div');composite.className='letter-composite';
+ const img=new Image();img.className='letter-template';img.alt='New Year letter template';img.decoding='async';img.crossOrigin='anonymous';
+ img.onload=()=>{frame.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};
+ img.src=activeLetterTemplate;composite.appendChild(img);
+ const photo=document.createElement('img');photo.className='letter-photo';photo.alt='';
+ const file=picInput.files&&picInput.files[0];
+ if(file){if(activeLetterObjectUrl)URL.revokeObjectURL(activeLetterObjectUrl);activeLetterObjectUrl=URL.createObjectURL(file);photo.src=activeLetterObjectUrl;}
+ composite.appendChild(photo);
+ const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);
+ const handle=document.createElement('div');handle.className='letter-handle';handle.textContent='@'+activeUsername;composite.appendChild(handle);
+ frame.appendChild(composite);
+}
+document.getElementById('usernameForm').addEventListener('submit',e=>{e.preventDefault();activeUsername=usernameInput.value.trim().replace(/^@+/, '').toLowerCase();if(!activeUsername){usernameInput.focus();return}showPage('details')});
 const picInput=document.getElementById('yourPic'),preview=document.getElementById('picPreview');
 picInput.addEventListener('change',()=>{const file=picInput.files&&picInput.files[0];if(!file){preview.style.display='none';return}preview.src=URL.createObjectURL(file);preview.style.display='block'});
 document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showRandomLetterTemplate();showPage('letter')});
-document.getElementById('downloadLetter').addEventListener('click',()=>{const img=document.querySelector('#letterFrame img');if(!img||!img.complete){alert('Please wait until your letter template has loaded.');return}const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');try{ctx.drawImage(img,0,0,canvas.width,canvas.height);const a=document.createElement('a');a.download='parcelz-letter.png';a.href=canvas.toDataURL('image/png');a.click()}catch(err){alert('The template is visible, but this image host does not allow direct image export. Please try again later.')}});
+document.getElementById('downloadLetter').addEventListener('click',async()=>{
+ const template=document.querySelector('#letterFrame .letter-template');
+ const photo=document.querySelector('#letterFrame .letter-photo');
+ if(!template||!template.complete||!template.naturalWidth){alert('Please wait until your letter template has loaded.');return}
+ const canvas=document.createElement('canvas');canvas.width=template.naturalWidth;canvas.height=template.naturalHeight;const ctx=canvas.getContext('2d');
+ try{
+  await document.fonts.load('400 32px Tempting');await document.fonts.load('400 16px Poppins');
+  const scale=canvas.width/template.clientWidth;
+  const drawCover=(im,x,y,w,h)=>{const ratio=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/ratio,sh=h/ratio,sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-sh)*0.3;ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h)};
+  if(photo&&photo.complete&&photo.naturalWidth){drawCover(photo,canvas.width*.08,canvas.height*.72,canvas.width*.27,canvas.height*.18)}
+  ctx.drawImage(template,0,0,canvas.width,canvas.height);
+  const name=document.querySelector('#letterFrame .letter-recipient')?.textContent||'';
+  ctx.fillStyle='#03210e';ctx.textAlign='center';ctx.textBaseline='middle';
+  let fs=canvas.width*.045;ctx.font=fs+'px Tempting';while(ctx.measureText(name).width>canvas.width*.48&&fs>8){fs-=1;ctx.font=fs+'px Tempting'}
+  ctx.fillText(name,canvas.width*.655,canvas.height*.825,canvas.width*.49);
+  const handle=document.querySelector('#letterFrame .letter-handle')?.textContent||'';
+  const hx=canvas.width*.08,hy=canvas.height*.91,hw=canvas.width*.27,hh=canvas.height*.045;
+  ctx.fillStyle='#03210e';ctx.beginPath();ctx.roundRect(hx,hy,hw,hh,hh/2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';let hfs=canvas.width*.021;ctx.font=hfs+'px Poppins';while(ctx.measureText(handle).width>hw*.9&&hfs>5){hfs-=.5;ctx.font=hfs+'px Poppins'}ctx.fillText(handle,hx+hw/2,hy+hh/2,hw*.9);
+  const a=document.createElement('a');a.download='parcelz-letter.png';a.href=canvas.toDataURL('image/png');a.click();
+ }catch(err){console.error(err);alert('The template host may not allow exporting this image. Please try another template or contact the page owner.')}
+});
 </script>
 </body>
 </html>
