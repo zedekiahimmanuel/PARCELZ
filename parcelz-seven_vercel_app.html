@@ -71,7 +71,7 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 .crop-title{font:700 10px 'Poppins',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6e806b;margin:0 0 10px}
 .crop-viewport{width:100%;aspect-ratio:1.375/1;max-height:230px;overflow:hidden;position:relative;background:#e9eee5;border:1px solid #cbd6c4;touch-action:none;cursor:grab}
 .crop-viewport:active{cursor:grabbing}
-.crop-viewport img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform-origin:center;pointer-events:none;user-select:none}
+.crop-editor .crop-viewport img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform-origin:center;pointer-events:none;user-select:none}
 .crop-help{font-size:10px;color:#839080;margin:8px 0 14px}
 .crop-control{display:flex;align-items:center;gap:12px;margin:10px 0;color:#71816b;font:10px 'DM Mono',monospace}
 .crop-control input{flex:1;min-width:0;accent-color:#173d2c}
@@ -195,7 +195,17 @@ function showRandomLetterTemplate(){
 }
 document.getElementById('usernameForm').addEventListener('submit',e=>{e.preventDefault();activeUsername=usernameInput.value.trim().replace(/^@+/, '').toLowerCase();if(!activeUsername){usernameInput.focus();return}showPage('details')});
 const picInput=document.getElementById('yourPic'),preview=document.getElementById('picPreview');
-picInput.addEventListener('change',()=>{const file=picInput.files&&picInput.files[0];if(!file){preview.style.display='none';return}preview.src=URL.createObjectURL(file);preview.style.display='block'});
+const cropEditor=document.getElementById('cropEditor'),cropViewport=document.getElementById('cropViewport'),cropImage=document.getElementById('cropImage'),cropZoom=document.getElementById('cropZoom');
+let cropScale=1,cropX=0,cropY=0,dragCrop=null;
+function cropBounds(){const r=cropViewport.getBoundingClientRect();return {w:r.width,h:r.height}}
+function updateCrop(){const {w,h}=cropBounds();const maxX=w*(cropScale-1)/2,maxY=h*(cropScale-1)/2;cropX=Math.max(-maxX,Math.min(maxX,cropX));cropY=Math.max(-maxY,Math.min(maxY,cropY));cropImage.style.transform='translate('+cropX+'px,'+cropY+'px) scale('+cropScale+')'}
+function resetCrop(){cropScale=1;cropX=0;cropY=0;cropZoom.value='1';updateCrop()}
+picInput.addEventListener('change',()=>{const file=picInput.files&&picInput.files[0];if(!file){preview.style.display='none';cropEditor.style.display='none';return}const url=URL.createObjectURL(file);preview.src=url;cropImage.src=url;cropEditor.style.display='block';requestAnimationFrame(resetCrop)});
+cropZoom.addEventListener('input',()=>{const old=cropScale;cropScale=Number(cropZoom.value);const ratio=cropScale/old;cropX*=ratio;cropY*=ratio;updateCrop()});
+cropViewport.addEventListener('pointerdown',e=>{dragCrop={x:e.clientX-cropX,y:e.clientY-cropY};cropViewport.setPointerCapture(e.pointerId)});
+cropViewport.addEventListener('pointermove',e=>{if(!dragCrop)return;cropX=e.clientX-dragCrop.x;cropY=e.clientY-dragCrop.y;updateCrop()});
+function stopCrop(){dragCrop=null}cropViewport.addEventListener('pointerup',stopCrop);cropViewport.addEventListener('pointercancel',stopCrop);
+document.getElementById('cropReset').addEventListener('click',resetCrop);
 document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showRandomLetterTemplate();showPage('letter')});
 document.getElementById('downloadLetter').addEventListener('click',async()=>{
  const template=document.querySelector('#letterFrame .letter-template');
@@ -204,7 +214,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
  const canvas=document.createElement('canvas');canvas.width=template.naturalWidth;canvas.height=template.naturalHeight;const ctx=canvas.getContext('2d');
  try{
   await document.fonts.load('400 32px Tempting');await document.fonts.load('400 16px Poppins');
-  const drawPhoto=(im)=>{const x=canvas.width*.17,y=canvas.height*.73,w=canvas.width*.22,h=canvas.height*.16;const ratio=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=(w/ratio)/cropScale,sh=(h/ratio)/cropScale;const viewport=cropViewport.getBoundingClientRect(),scaleToCanvas=canvas.width/template.getBoundingClientRect().width;const sx=Math.max(0,Math.min(im.naturalWidth-sw,(im.naturalWidth-sw)/2-cropX*scaleToCanvas/ratio)),sy=Math.max(0,Math.min(im.naturalHeight-sh,(im.naturalHeight-sh)/2-cropY*scaleToCanvas/ratio));ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h);ctx.restore()};
+  const drawPhoto=(im)=>{const x=canvas.width*.17,y=canvas.height*.73,w=canvas.width*.22,h=canvas.height*.16;const box=cropBounds();const base=Math.max(box.w/im.naturalWidth,box.h/im.naturalHeight);const sourceW=box.w/(base*cropScale),sourceH=box.h/(base*cropScale);const centerX=im.naturalWidth/2-cropX/(base*cropScale),centerY=im.naturalHeight/2-cropY/(base*cropScale);const sx=Math.max(0,Math.min(im.naturalWidth-sourceW,centerX-sourceW/2)),sy=Math.max(0,Math.min(im.naturalHeight-sourceH,centerY-sourceH/2));ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sourceW,sourceH,x,y,w,h);ctx.restore()}
   if(photo&&photo.complete&&photo.naturalWidth)drawPhoto(photo);
   ctx.drawImage(template,0,0,canvas.width,canvas.height);
   const recipient=document.querySelector('#letterFrame .letter-recipient');
