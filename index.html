@@ -179,7 +179,7 @@ function showRandomLetterTemplate(){
  const file=picInput.files&&picInput.files[0];
  if(file){if(activeLetterObjectUrl)URL.revokeObjectURL(activeLetterObjectUrl);activeLetterObjectUrl=URL.createObjectURL(file);photo.src=activeLetterObjectUrl;}
  composite.appendChild(photo);
- const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=50;recipient.style.fontSize=size+'px';while(recipient.scrollWidth>recipient.clientWidth+1&&size>30){size-=1;recipient.style.fontSize=size+'px'};});
+ const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=50;recipient.style.fontSize=size+'px';while((recipient.scrollWidth>recipient.clientWidth+1||recipient.scrollHeight>recipient.clientHeight+1)&&size>30){size-=1;recipient.style.fontSize=size+'px'};});
  const handle=document.createElement('div');handle.className='letter-handle';handle.textContent='@'+activeUsername;composite.appendChild(handle);
  frame.appendChild(composite);
 }
@@ -204,7 +204,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
   ctx.fillStyle='#03210e';ctx.textAlign='center';ctx.textBaseline='middle';
   let fs=Math.max(30,Math.min(50,parseFloat(getComputedStyle(recipient).fontSize)||50));ctx.font=fs+'px Tempting';
   while(ctx.measureText(name).width>nw*.94&&fs>30){fs-=1;ctx.font=fs+'px Tempting'}
-  if(ctx.measureText(name).width<=nw*.94){ctx.fillText(name,nx+nw/2,ny+nh/2,nw*.94)}else{const words=name.split(/\\s+/);let lines=[],line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>nw*.94&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const lineH=fs*.92,total=lineH*lines.length;lines.forEach((part,i)=>ctx.fillText(part,nx+nw/2,ny+nh/2-total/2+lineH*(i+.5),nw*.94))}
+  if(ctx.measureText(name).width<=nw*.94){ctx.fillText(name,nx+nw/2,ny+nh/2,nw*.94)}else{const words=name.split(/\s+/);let lines=[],line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>nw*.94&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const lineH=fs*.92,total=lineH*lines.length;lines.forEach((part,i)=>ctx.fillText(part,nx+nw/2,ny+nh/2-total/2+lineH*(i+.5),nw*.94))}
   const handle=document.querySelector('#letterFrame .letter-handle')?.textContent||'';
   const hx=canvas.width*.08,hy=canvas.height*.91,hw=canvas.width*.27,hh=canvas.height*.045;
   ctx.fillStyle='#03210e';ctx.beginPath();ctx.roundRect(hx,hy,hw,hh,hh/2);ctx.fill();
