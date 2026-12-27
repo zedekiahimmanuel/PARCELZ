@@ -158,7 +158,7 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 <p class="subcopy" id="letterGreeting">A little space for something heartfelt.</p>
 <div class="letter-area">
 <div class="letter-frame" id="letterFrame" aria-label="Your selected letter template"></div>
-<div class="result-crop-tools" id="resultCropTools"><p class="crop-title">adjust your photo</p><p class="crop-help">Drag the photo on the letter to reposition it. Use the slider to zoom in or out.</p><label class="crop-control"><span>−</span><input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1"><span>+</span></label><div class="crop-actions"><button class="crop-reset" id="cropReset" type="button">Reset photo</button></div></div>
+<div class="result-crop-tools" id="resultCropTools"><p class="crop-title">adjust your photo</p><p class="crop-help">Drag with one finger to reposition. Pinch with two fingers to zoom, or use the slider.</p><label class="crop-control"><span>−</span><input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1"><span>+</span></label><div class="crop-actions"><button class="crop-reset" id="cropReset" type="button">Reset photo</button></div></div>
 
 <button class="download" id="downloadLetter" type="button">↓ &nbsp; Download this letter</button>
 <button class="back" type="button" data-back="cover">← back to cover</button>
@@ -202,15 +202,18 @@ const picInput=document.getElementById('yourPic'),preview=document.getElementByI
  let activePreviewObjectUrl=null;
 const cropZoom=document.getElementById('cropZoom');
 let cropScale=1,cropX=0,cropY=0,dragCrop=null;
+const cropPointers=new Map();let pinchStartDistance=0,pinchStartScale=1;
 function resultPhoto(){return document.querySelector('#letterFrame .letter-photo')}
 function cropBounds(){const frame=document.querySelector('#letterFrame .letter-photo-frame');return frame?{w:frame.clientWidth,h:frame.clientHeight}:{w:0,h:0}}
-function updateCrop(){const {w,h}=cropBounds();const maxX=w*(cropScale-1)/2,maxY=h*(cropScale-1)/2;cropX=Math.max(-maxX,Math.min(maxX,cropX));cropY=Math.max(-maxY,Math.min(maxY,cropY));const photo=resultPhoto();if(photo)photo.style.transform='translate('+cropX+'px,'+cropY+'px) scale('+cropScale+')'}
-function resetCrop(){cropScale=1;cropX=0;cropY=0;cropZoom.value='1';updateCrop()}
+function updateCrop(){const {w,h}=cropBounds();const maxX=w*(cropScale-1)/2,maxY=h*(cropScale-1)/2;cropX=Math.max(-maxX,Math.min(maxX,cropX));cropY=Math.max(-maxY,Math.min(maxY,cropY));const photo=resultPhoto();if(photo)photo.style.transform='translate('+cropX+'px,'+cropY+'px) scale('+cropScale+')';cropZoom.value=String(cropScale)}
+function resetCrop(){cropScale=1;cropX=0;cropY=0;cropZoom.value='1';cropPointers.clear();dragCrop=null;updateCrop()}
 cropZoom.addEventListener('input',()=>{const old=cropScale;cropScale=Number(cropZoom.value);const ratio=cropScale/old;cropX*=ratio;cropY*=ratio;updateCrop()});
 const letterFrame=document.getElementById('letterFrame');
-letterFrame.addEventListener('pointerdown',e=>{const frame=document.querySelector('#letterFrame .letter-photo-frame');if(!frame||!frame.contains(e.target))return;dragCrop={x:e.clientX-cropX,y:e.clientY-cropY};letterFrame.setPointerCapture(e.pointerId);e.preventDefault()});
-letterFrame.addEventListener('pointermove',e=>{if(!dragCrop)return;cropX=e.clientX-dragCrop.x;cropY=e.clientY-dragCrop.y;updateCrop()});
-function stopCrop(){dragCrop=null}letterFrame.addEventListener('pointerup',stopCrop);letterFrame.addEventListener('pointercancel',stopCrop);
+function pointerDistance(){const pts=[...cropPointers.values()];return pts.length<2?0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}
+letterFrame.addEventListener('pointerdown',e=>{const frame=document.querySelector('#letterFrame .letter-photo-frame');if(!frame||!frame.contains(e.target))return;cropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{letterFrame.setPointerCapture(e.pointerId)}catch(_){}if(cropPointers.size===1){dragCrop={x:e.clientX-cropX,y:e.clientY-cropY}}else if(cropPointers.size===2){dragCrop=null;pinchStartDistance=pointerDistance();pinchStartScale=cropScale}e.preventDefault()});
+letterFrame.addEventListener('pointermove',e=>{if(!cropPointers.has(e.pointerId))return;cropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(cropPointers.size>=2){const distance=pointerDistance();if(pinchStartDistance>0){cropScale=Math.max(1,Math.min(3,pinchStartScale*distance/pinchStartDistance));updateCrop()}}else if(dragCrop){cropX=e.clientX-dragCrop.x;cropY=e.clientY-dragCrop.y;updateCrop()}});
+function stopCrop(e){cropPointers.delete(e.pointerId);if(cropPointers.size===1){const p=[...cropPointers.values()][0];dragCrop={x:p.x-cropX,y:p.y-cropY}}else{dragCrop=null;if(cropPointers.size===0){pinchStartDistance=0;pinchStartScale=cropScale}}}
+letterFrame.addEventListener('pointerup',stopCrop);letterFrame.addEventListener('pointercancel',stopCrop);letterFrame.addEventListener('lostpointercapture',stopCrop);
 document.getElementById('cropReset').addEventListener('click',resetCrop);
 document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showRandomLetterTemplate();showPage('letter')});
 document.getElementById('downloadLetter').addEventListener('click',async()=>{
