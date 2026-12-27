@@ -80,7 +80,7 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 .letter-area{width:min(100%,420px);margin-top:34px}
 .letter-frame{width:100%;background:transparent;border:0;box-shadow:none;position:relative;overflow:hidden;line-height:0}
 .letter-frame:before,.letter-frame:after{content:none!important}
-.letter-frame img{display:block;width:100%;height:auto;object-fit:contain;border:0;box-shadow:none}
+.letter-frame img{display:block;width:100%;height:auto;object-fit:contain;border:0;box-shadow:none}.template-error{font:13px 'DM Sans',sans-serif;line-height:1.5;text-align:center;color:#8a4b4b;padding:28px 12px;background:#fbfcf8;border:1px solid #e1e7dc}
 /* Personal details are positioned over the transparent lower section of each letter. */
 .letter-composite{position:relative;width:100%;line-height:0;overflow:hidden}
 .letter-composite .letter-template{display:block;width:100%;height:auto;position:relative;z-index:2}
@@ -183,8 +183,8 @@ function showRandomLetterTemplate(){
  activeLetterTemplate=letterTemplates[Math.floor(Math.random()*letterTemplates.length)];
  frame.replaceChildren();
  resetCrop();const composite=document.createElement('div');composite.className='letter-composite';
- const img=new Image();img.className='letter-template';img.alt='New Year letter template';img.decoding='async';img.crossOrigin='anonymous';
- img.onload=()=>{frame.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};
+ const img=new Image();img.className='letter-template';img.alt='New Year letter template';img.decoding='async';
+ img.onload=()=>{frame.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};img.onerror=()=>{frame.style.aspectRatio='';const notice=document.createElement('p');notice.className='template-error';notice.textContent='The letter image could not be loaded. Please refresh and try again.';frame.replaceChildren(notice);};
  img.src=activeLetterTemplate;composite.appendChild(img);
  const photo=document.createElement('img');photo.className='letter-photo';photo.alt='';
  const file=picInput.files&&picInput.files[0];
