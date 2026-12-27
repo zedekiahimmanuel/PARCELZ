@@ -84,7 +84,7 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 /* Personal details are positioned over the transparent lower section of each letter. */
 .letter-composite{position:relative;width:100%;line-height:0;overflow:hidden}
 .letter-composite .letter-template{display:block;width:100%;height:auto;position:relative;z-index:2}
-.letter-photo{position:absolute;z-index:1;left:6.2%;top:58.8%;width:35%;height:36.3%;object-fit:cover;object-position:center 22%;clip-path:none;transform-origin:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-drag:none}.letter-photo:active{cursor:grabbing}.result-crop-tools{margin:14px 0 0;padding:14px 16px;background:#fbfcf8;border:1px solid #e1e7dc}.result-crop-tools .crop-title{margin-bottom:6px}.result-crop-tools .crop-help{margin:0 0 10px}
+.letter-photo{position:absolute;z-index:1;left:6.2%;top:50.8%;width:35%;height:20.3%;object-fit:cover;object-position:center;clip-path:none;transform-origin:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-drag:none}.letter-photo:active{cursor:grabbing}.result-crop-tools{margin:14px 0 0;padding:14px 16px;background:#fbfcf8;border:1px solid #e1e7dc}.result-crop-tools .crop-title{margin-bottom:6px}.result-crop-tools .crop-help{margin:0 0 10px}
 .letter-recipient{position:absolute;z-index:3;left:41.5%;top:73.5%;width:51%;height:21%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:clamp(20px,6.2vw,34px);line-height:.98;overflow:hidden;overflow-wrap:anywhere;padding:0 3%;}
 .letter-handle{position:absolute;z-index:5;left:10.2%;top:90.6%;width:26.5%;height:3.8%;border-radius:999px;background:#50158b;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(9px,2.3vw,15px);font-weight:400;line-height:1;white-space:nowrap;overflow:hidden;padding:0 5px;}
 
@@ -177,7 +177,7 @@ const usernameInput=document.getElementById('username');
 let activeUsername='';
 let activeLetterTemplate=null;
 let activeLetterObjectUrl=null;
-const letterTemplates=['https://i.postimg.cc/bdcK2LcW/ucapan-new-year-yellow.png','https://i.postimg.cc/6TJDGzJk/ucapan-new-year-red.png','https://i.postimg.cc/hhWH7MRR/ucapan-new-year-purple.png','https://i.postimg.cc/fkn605n6/ucapan-new-year-blye.png','https://i.postimg.cc/F152JG5w/ucapan-new-year.png'];
+const letterTemplates=['./ucapan%20new%20year-yellow.png','./ucapan%20new%20year-red.png','./ucapan%20new%20year-purple.png','./ucapan%20new%20year-blye.png','./ucapan%20new%20year--.png'];
 function showRandomLetterTemplate(){
  const frame=document.getElementById('letterFrame');
  activeLetterTemplate=letterTemplates[Math.floor(Math.random()*letterTemplates.length)];
@@ -202,13 +202,16 @@ const cropZoom=document.getElementById('cropZoom');
 let cropScale=1,cropX=0,cropY=0,dragCrop=null;
 function resultPhoto(){return document.querySelector('#letterFrame .letter-photo')}
 function cropBounds(){const photo=resultPhoto();return photo?{w:photo.clientWidth,h:photo.clientHeight}:{w:0,h:0}}
-function updateCrop(){const {w,h}=cropBounds();const maxX=w*(cropScale-1)/2,maxY=h*(cropScale-1)/2;cropX=Math.max(-maxX,Math.min(maxX,cropX));cropY=Math.max(-maxY,Math.min(maxY,cropY));const photo=resultPhoto();if(photo)photo.style.transform='translate('+cropX+'px,'+cropY+'px) scale('+cropScale+')'}
+function updateCrop(){const photo=resultPhoto();if(!photo)return;const {w,h}=cropBounds();const base=Math.max(w/photo.naturalWidth,h/photo.naturalHeight);const maxX=Math.max(0,(photo.naturalWidth*base*cropScale-w)/2),maxY=Math.max(0,(photo.naturalHeight*base*cropScale-h)/2);cropX=Math.max(-maxX,Math.min(maxX,cropX));cropY=Math.max(-maxY,Math.min(maxY,cropY));photo.style.transform='translate('+cropX+'px,'+cropY+'px) scale('+cropScale+')';}
 function resetCrop(){cropScale=1;cropX=0;cropY=0;cropZoom.value='1';updateCrop()}
 cropZoom.addEventListener('input',()=>{const old=cropScale;cropScale=Number(cropZoom.value);const ratio=cropScale/old;cropX*=ratio;cropY*=ratio;updateCrop()});
 const letterFrame=document.getElementById('letterFrame');
-letterFrame.addEventListener('pointerdown',e=>{const photo=resultPhoto();if(!photo||!photo.contains(e.target))return;dragCrop={x:e.clientX-cropX,y:e.clientY-cropY};letterFrame.setPointerCapture(e.pointerId);e.preventDefault()});
-letterFrame.addEventListener('pointermove',e=>{if(!dragCrop)return;cropX=e.clientX-dragCrop.x;cropY=e.clientY-dragCrop.y;updateCrop()});
-function stopCrop(){dragCrop=null}letterFrame.addEventListener('pointerup',stopCrop);letterFrame.addEventListener('pointercancel',stopCrop);
+const cropPointers=new Map();let pinchStart=null;
+function pointerDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+letterFrame.addEventListener('pointerdown',e=>{const photo=resultPhoto();if(!photo||!photo.contains(e.target))return;letterFrame.setPointerCapture(e.pointerId);cropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(cropPointers.size===1){dragCrop={x:e.clientX-cropX,y:e.clientY-cropY}}else if(cropPointers.size===2){const pts=[...cropPointers.values()];pinchStart={distance:pointerDistance(pts[0],pts[1]),scale:cropScale,x:cropX,y:cropY};dragCrop=null}e.preventDefault()});
+letterFrame.addEventListener('pointermove',e=>{if(!cropPointers.has(e.pointerId))return;cropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(cropPointers.size>=2&&pinchStart){const pts=[...cropPointers.values()];const next=Math.max(Number(cropZoom.min)||1,Math.min(Number(cropZoom.max)||3.5,pinchStart.scale*pointerDistance(pts[0],pts[1])/Math.max(1,pinchStart.distance)));const ratio=next/pinchStart.scale;cropScale=next;cropX=pinchStart.x*ratio;cropY=pinchStart.y*ratio;cropZoom.value=String(cropScale);updateCrop()}else if(cropPointers.size===1&&dragCrop){cropX=e.clientX-dragCrop.x;cropY=e.clientY-dragCrop.y;updateCrop()}});
+function stopCrop(e){cropPointers.delete(e.pointerId);if(cropPointers.size<2)pinchStart=null;if(cropPointers.size===1){const p=[...cropPointers.values()][0];dragCrop={x:p.x-cropX,y:p.y-cropY}}else dragCrop=null}
+letterFrame.addEventListener('pointerup',stopCrop);letterFrame.addEventListener('pointercancel',stopCrop);letterFrame.addEventListener('lostpointercapture',stopCrop);
 document.getElementById('cropReset').addEventListener('click',resetCrop);
 document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showRandomLetterTemplate();showPage('letter')});
 document.getElementById('downloadLetter').addEventListener('click',async()=>{
@@ -218,7 +221,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
  const canvas=document.createElement('canvas');canvas.width=template.naturalWidth;canvas.height=template.naturalHeight;const ctx=canvas.getContext('2d');
  try{
   await document.fonts.load('400 32px Tempting');await document.fonts.load('400 16px Poppins');
-  const drawPhoto=(im)=>{const x=canvas.width*.062,y=canvas.height*.588,w=canvas.width*.35,h=canvas.height*.363;const box={w:canvas.width*.35,h:canvas.height*.363};const base=Math.max(box.w/im.naturalWidth,box.h/im.naturalHeight);const sourceW=box.w/(base*cropScale),sourceH=box.h/(base*cropScale);const centerX=im.naturalWidth/2-cropX/(base*cropScale),centerY=im.naturalHeight/2-cropY/(base*cropScale);const sx=Math.max(0,Math.min(im.naturalWidth-sourceW,centerX-sourceW/2)),sy=Math.max(0,Math.min(im.naturalHeight-sourceH,centerY-sourceH/2));ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sourceW,sourceH,x,y,w,h);ctx.restore()}
+  const drawPhoto=(im)=>{const x=canvas.width*.062,y=canvas.height*.508,w=canvas.width*.35,h=canvas.height*.203;const base=Math.max(w/im.naturalWidth,h/im.naturalHeight);const sourceW=w/(base*cropScale),sourceH=h/(base*cropScale);const centerX=im.naturalWidth/2-cropX/(base*cropScale),centerY=im.naturalHeight/2-cropY/(base*cropScale);const sx=Math.max(0,Math.min(im.naturalWidth-sourceW,centerX-sourceW/2)),sy=Math.max(0,Math.min(im.naturalHeight-sourceH,centerY-sourceH/2));ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(im,sx,sy,sourceW,sourceH,x,y,w,h);ctx.restore()}
   if(photo&&photo.complete&&photo.naturalWidth)drawPhoto(photo);
   ctx.drawImage(template,0,0,canvas.width,canvas.height);
   const recipient=document.querySelector('#letterFrame .letter-recipient');
