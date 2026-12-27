@@ -159,6 +159,7 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 <div class="letter-area">
 <div class="letter-frame" id="letterFrame" aria-label="Your selected letter template"></div>
 <div class="result-crop-tools" id="resultCropTools"><p class="crop-title">adjust your photo</p><p class="crop-help">Drag with one finger to reposition. Pinch with two fingers to zoom, or use the slider.</p><label class="crop-control"><span>−</span><input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1"><span>+</span></label><div class="crop-actions"><button class="crop-reset" id="cropReset" type="button">Reset photo</button></div></div>
+<div class="result-crop-tools" id="resultNameTools"><p class="crop-title">adjust your name size</p><p class="crop-help">The name stays in the same position. Use the slider to make it bigger or smaller.</p><label class="crop-control"><span>A</span><input id="nameSize" type="range" min="12" max="50" step="1" value="38"><span style="font-size:17px">A</span></label></div>
 
 <button class="download" id="downloadLetter" type="button">↓ &nbsp; Download this letter</button>
 <button class="back" type="button" data-back="cover">← back to cover</button>
@@ -192,7 +193,7 @@ function showRandomLetterTemplate(){
  const file=picInput.files&&picInput.files[0];
  if(file){if(activeLetterObjectUrl)URL.revokeObjectURL(activeLetterObjectUrl);activeLetterObjectUrl=URL.createObjectURL(file);photo.src=activeLetterObjectUrl;photo.draggable=false;photo.addEventListener('load',()=>updateCrop(),{once:true});}
  photoFrame.appendChild(photo);composite.appendChild(photoFrame);
- const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=38;recipient.style.fontSize=size+'px';while((recipient.scrollWidth>recipient.clientWidth+1||recipient.scrollHeight>recipient.clientHeight+1)&&size>12){size-=1;recipient.style.fontSize=size+'px'};});
+ const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=38;recipient.style.fontSize=size+'px';while((recipient.scrollWidth>recipient.clientWidth+1||recipient.scrollHeight>recipient.clientHeight+1)&&size>12){size-=1;recipient.style.fontSize=size+'px'};nameSize.value=String(size);});
  const handle=document.createElement('div');handle.className='letter-handle';handle.style.backgroundColor=activeLetterPillColor;handle.textContent='@'+activeUsername;composite.appendChild(handle);
  frame.appendChild(composite);
 }
@@ -201,6 +202,8 @@ const picInput=document.getElementById('yourPic'),preview=document.getElementByI
  picInput.addEventListener('change',()=>{const file=picInput.files&&picInput.files[0];if(!file){preview.removeAttribute('src');uploadBox.classList.remove('has-photo');return}if(!file.type.startsWith('image/')){picInput.value='';preview.removeAttribute('src');uploadBox.classList.remove('has-photo');alert('Please choose an image file.');return}if(activePreviewObjectUrl)URL.revokeObjectURL(activePreviewObjectUrl);activePreviewObjectUrl=URL.createObjectURL(file);preview.src=activePreviewObjectUrl;uploadBox.classList.add('has-photo')});
  let activePreviewObjectUrl=null;
 const cropZoom=document.getElementById('cropZoom');
+const nameSize=document.getElementById('nameSize');
+nameSize.addEventListener('input',()=>{const recipient=document.querySelector('#letterFrame .letter-recipient');if(recipient)recipient.style.fontSize=nameSize.value+'px'});
 let cropScale=1,cropX=0,cropY=0,dragCrop=null;
 const cropPointers=new Map();let pinchStartDistance=0,pinchStartScale=1;
 function resultPhoto(){return document.querySelector('#letterFrame .letter-photo')}
