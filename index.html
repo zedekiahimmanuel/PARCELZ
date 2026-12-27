@@ -205,7 +205,7 @@ let cropScale=1,cropX=0,cropY=0,dragCrop=null;
 const cropPointers=new Map();let pinchStartDistance=0,pinchStartScale=1;
 function resultPhoto(){return document.querySelector('#letterFrame .letter-photo')}
 function cropBounds(){const frame=document.querySelector('#letterFrame .letter-photo-frame');return frame?{w:frame.clientWidth,h:frame.clientHeight}:{w:0,h:0}}
-function updateCrop(){const {w,h}=cropBounds();const photo=resultPhoto();let maxX=0,maxY=0;if(photo&&photo.naturalWidth&&photo.naturalHeight){const fit=Math.min(w/photo.naturalWidth,h/photo.naturalHeight);const imageW=photo.naturalWidth*fit,imageH=photo.naturalHeight*fit;maxX=Math.max(0,(imageW*cropScale-w)/2);maxY=Math.max(0,(imageH*cropScale-h)/2)}cropX=Math.max(-maxX,Math.min(maxX,cropX));cropY=Math.max(-maxY,Math.min(maxY,cropY));if(photo)photo.style.transform='translate('+cropX+'px,'+cropY+'px) scale('+cropScale+')';cropZoom.value=String(cropScale)}
+function updateCrop(){const photo=resultPhoto();if(photo)photo.style.transform='translate('+cropX+'px,'+cropY+'px) scale('+cropScale+')';cropZoom.value=String(cropScale)}
 function resetCrop(){cropScale=1;cropX=0;cropY=0;cropZoom.value='1';cropPointers.clear();dragCrop=null;updateCrop()}
 cropZoom.addEventListener('input',()=>{const old=cropScale;cropScale=Number(cropZoom.value);const ratio=cropScale/old;cropX*=ratio;cropY*=ratio;updateCrop()});
 const letterFrame=document.getElementById('letterFrame');
