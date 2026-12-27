@@ -74,8 +74,8 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 /* Personal details are positioned over the transparent lower section of each letter. */
 .letter-composite{position:relative;width:100%;line-height:0;overflow:hidden}
 .letter-composite .letter-template{display:block;width:100%;height:auto;position:relative;z-index:2}
-.letter-photo{position:absolute;z-index:1;left:7.5%;top:71%;width:28%;height:19%;object-fit:cover;object-position:center 22%;clip-path:polygon(0 2%,4% 0,100% 0,100% 100%,0 100%);}
-.letter-recipient{position:absolute;z-index:3;left:36%;top:73%;width:58%;height:16%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:50px;line-height:.98;overflow:hidden;overflow-wrap:anywhere;padding:0 2%;}
+.letter-photo{position:absolute;z-index:1;left:17%;top:73%;width:22%;height:16%;object-fit:cover;object-position:center 22%;clip-path:polygon(0 2%,4% 0,100% 0,100% 100%,0 100%);}
+.letter-recipient{position:absolute;z-index:3;left:40%;top:73%;width:43%;height:16%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:50px;line-height:.98;overflow:hidden;overflow-wrap:anywhere;padding:0 2%;}
 .letter-handle{position:absolute;z-index:4;left:8%;top:91%;width:27%;height:4.5%;border-radius:999px;background:#03210e;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(6px,1.9vw,10px);font-weight:400;line-height:1;white-space:nowrap;overflow:hidden;padding:0 5px;}
 
 .letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
@@ -194,7 +194,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
  const canvas=document.createElement('canvas');canvas.width=template.naturalWidth;canvas.height=template.naturalHeight;const ctx=canvas.getContext('2d');
  try{
   await document.fonts.load('400 32px Tempting');await document.fonts.load('400 16px Poppins');
-  const drawPhoto=(im)=>{const x=canvas.width*.075,y=canvas.height*.71,w=canvas.width*.28,h=canvas.height*.19;const ratio=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/ratio,sh=h/ratio,sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-sh)*.22;ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h);ctx.restore()};
+  const drawPhoto=(im)=>{const x=canvas.width*.17,y=canvas.height*.73,w=canvas.width*.22,h=canvas.height*.16;const ratio=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/ratio,sh=h/ratio,sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-sh)*.22;ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h);ctx.restore()};
   if(photo&&photo.complete&&photo.naturalWidth)drawPhoto(photo);
   ctx.drawImage(template,0,0,canvas.width,canvas.height);
   const recipient=document.querySelector('#letterFrame .letter-recipient');
