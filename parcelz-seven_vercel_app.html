@@ -74,8 +74,8 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 /* Personal details are positioned over the transparent lower section of each letter. */
 .letter-composite{position:relative;width:100%;line-height:0;overflow:hidden}
 .letter-composite .letter-template{display:block;width:100%;height:auto;position:relative;z-index:2}
-.letter-photo{position:absolute;z-index:1;left:8%;top:72%;width:27%;height:18%;object-fit:cover;object-position:center 22%;}
-.letter-recipient{position:absolute;z-index:3;left:39%;top:75%;width:53%;height:14%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:clamp(12px,4.2vw,25px);line-height:1.05;overflow:hidden;overflow-wrap:anywhere;padding:0 2%;}
+.letter-photo{position:absolute;z-index:1;left:7.5%;top:71%;width:28%;height:19%;object-fit:cover;object-position:center 22%;clip-path:polygon(0 2%,4% 0,100% 0,100% 100%,0 100%);}
+.letter-recipient{position:absolute;z-index:3;left:36%;top:73%;width:58%;height:16%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:50px;line-height:.98;overflow:hidden;overflow-wrap:anywhere;padding:0 2%;}
 .letter-handle{position:absolute;z-index:4;left:8%;top:91%;width:27%;height:4.5%;border-radius:999px;background:#03210e;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(6px,1.9vw,10px);font-weight:400;line-height:1;white-space:nowrap;overflow:hidden;padding:0 5px;}
 
 .letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
@@ -179,7 +179,7 @@ function showRandomLetterTemplate(){
  const file=picInput.files&&picInput.files[0];
  if(file){if(activeLetterObjectUrl)URL.revokeObjectURL(activeLetterObjectUrl);activeLetterObjectUrl=URL.createObjectURL(file);photo.src=activeLetterObjectUrl;}
  composite.appendChild(photo);
- const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=parseFloat(getComputedStyle(recipient).fontSize);while((recipient.scrollWidth>recipient.clientWidth+1||recipient.scrollHeight>recipient.clientHeight+1)&&size>8){size-=1;recipient.style.fontSize=size+'px'}});
+ const recipient=document.createElement('div');recipient.className='letter-recipient';recipient.textContent=document.getElementById('yourName').value.trim();composite.appendChild(recipient);requestAnimationFrame(()=>{let size=50;recipient.style.fontSize=size+'px';while(recipient.scrollWidth>recipient.clientWidth+1&&size>30){size-=1;recipient.style.fontSize=size+'px'};});
  const handle=document.createElement('div');handle.className='letter-handle';handle.textContent='@'+activeUsername;composite.appendChild(handle);
  frame.appendChild(composite);
 }
@@ -194,14 +194,17 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
  const canvas=document.createElement('canvas');canvas.width=template.naturalWidth;canvas.height=template.naturalHeight;const ctx=canvas.getContext('2d');
  try{
   await document.fonts.load('400 32px Tempting');await document.fonts.load('400 16px Poppins');
-  const scale=canvas.width/template.clientWidth;
-  const drawCover=(im,x,y,w,h)=>{const ratio=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/ratio,sh=h/ratio,sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-sh)*0.22;ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h)};
-  if(photo&&photo.complete&&photo.naturalWidth){drawCover(photo,canvas.width*.08,canvas.height*.72,canvas.width*.27,canvas.height*.18)}
+  const drawPhoto=(im)=>{const x=canvas.width*.075,y=canvas.height*.71,w=canvas.width*.28,h=canvas.height*.19;const ratio=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/ratio,sh=h/ratio,sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-sh)*.22;ctx.save();ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+w*.04,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h);ctx.restore()};
+  if(photo&&photo.complete&&photo.naturalWidth)drawPhoto(photo);
   ctx.drawImage(template,0,0,canvas.width,canvas.height);
-  const name=document.querySelector('#letterFrame .letter-recipient')?.textContent||'';
+  const recipient=document.querySelector('#letterFrame .letter-recipient');
+  const name=recipient?.textContent||'';
+  const nr=recipient?.getBoundingClientRect();const fr=template.getBoundingClientRect();
+  const nx=(nr.left-fr.left)/fr.width*canvas.width,ny=(nr.top-fr.top)/fr.height*canvas.height,nw=nr.width/fr.width*canvas.width,nh=nr.height/fr.height*canvas.height;
   ctx.fillStyle='#03210e';ctx.textAlign='center';ctx.textBaseline='middle';
-  let fs=canvas.width*.045;ctx.font=fs+'px Tempting';while(ctx.measureText(name).width>canvas.width*.48&&fs>8){fs-=1;ctx.font=fs+'px Tempting'}
-  ctx.fillText(name,canvas.width*.655,canvas.height*.82,canvas.width*.49);
+  let fs=Math.max(30,Math.min(50,parseFloat(getComputedStyle(recipient).fontSize)||50));ctx.font=fs+'px Tempting';
+  while(ctx.measureText(name).width>nw*.94&&fs>30){fs-=1;ctx.font=fs+'px Tempting'}
+  if(ctx.measureText(name).width<=nw*.94){ctx.fillText(name,nx+nw/2,ny+nh/2,nw*.94)}else{const words=name.split(/\\s+/);let lines=[],line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>nw*.94&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const lineH=fs*.92,total=lineH*lines.length;lines.forEach((part,i)=>ctx.fillText(part,nx+nw/2,ny+nh/2-total/2+lineH*(i+.5),nw*.94))}
   const handle=document.querySelector('#letterFrame .letter-handle')?.textContent||'';
   const hx=canvas.width*.08,hy=canvas.height*.91,hw=canvas.width*.27,hh=canvas.height*.045;
   ctx.fillStyle='#03210e';ctx.beginPath();ctx.roundRect(hx,hy,hw,hh,hh/2);ctx.fill();
