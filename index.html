@@ -68,9 +68,9 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 .upload-copy{font:9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
 .preview{display:none;width:132px;height:132px;object-fit:cover;margin:-8px 0 20px;border:1px solid #dce3d6}
 .letter-area{width:min(100%,420px);margin-top:34px}
-.letter-frame{aspect-ratio:3/4;width:100%;background:#fff;border:1px solid #e0e5dc;box-shadow:0 14px 40px #173d2c12;position:relative;overflow:hidden}
-.letter-frame:before,.letter-frame:after{content:"";position:absolute;width:22px;height:22px;border-color:#d8e0d3;opacity:.9}
-.letter-frame:before{top:14px;left:14px;border-top:1px solid;border-left:1px solid}.letter-frame:after{bottom:14px;right:14px;border-bottom:1px solid;border-right:1px solid}
+.letter-frame{width:100%;background:transparent;border:0;box-shadow:none;position:relative;overflow:hidden;line-height:0}
+.letter-frame:before,.letter-frame:after{content:none!important}
+.letter-frame img{display:block;width:100%;height:auto;object-fit:contain;border:0;box-shadow:none}
 .letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
 .download{height:50px;width:100%;margin-top:22px;border:0;border-radius:999px;background:var(--forest);color:#fff;font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:background .2s,transform .2s}
 .download:hover{background:#28563e;transform:translateY(-1px)}
@@ -140,7 +140,7 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 <h2>a letter for you</h2>
 <p class="subcopy" id="letterGreeting">A little space for something heartfelt.</p>
 <div class="letter-area">
-<div class="letter-frame" id="letterFrame" aria-label="Empty letter frame"></div>
+<div class="letter-frame" id="letterFrame" aria-label="Your selected letter template"></div>
 
 <button class="download" id="downloadLetter" type="button">↓ &nbsp; Download this letter</button>
 <button class="back" type="button" data-back="cover">← back to cover</button>
@@ -157,13 +157,16 @@ document.getElementById('openEnvelope').addEventListener('click',()=>{const b=do
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.back)));
 const usernameInput=document.getElementById('username');
 let activeUsername='';
+let activeLetterTemplate=null;
+const letterTemplates=['https://i.postimg.cc/bdcK2LcW/ucapan-new-year-yellow.png','https://i.postimg.cc/6TJDGzJk/ucapan-new-year-red.png','https://i.postimg.cc/hhWH7MRR/ucapan-new-year-purple.png','https://i.postimg.cc/fkn605n6/ucapan-new-year-blye.png','https://i.postimg.cc/F152JG5w/ucapan-new-year.png'];
+function showRandomLetterTemplate(){const frame=document.getElementById('letterFrame');activeLetterTemplate=letterTemplates[Math.floor(Math.random()*letterTemplates.length)];frame.replaceChildren();const img=new Image();img.alt='New Year letter template';img.decoding='async';img.onload=()=>{frame.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};img.src=activeLetterTemplate;frame.appendChild(img);}
 /* Temporary demonstration routing only. Replace this map with the real username database later. */
 const demoUsers={bseonghwa:{registered:true},seonfhwa:{registered:false}};
-document.getElementById('usernameForm').addEventListener('submit',e=>{e.preventDefault();activeUsername=usernameInput.value.trim().replace(/^@+/, '').toLowerCase();if(!activeUsername){usernameInput.focus();return}const record=demoUsers[activeUsername];if(record&&record.registered){document.getElementById('letterGreeting').textContent='A little space for something heartfelt, @'+activeUsername+'.';showPage('letter')}else{showPage('details')}});
+document.getElementById('usernameForm').addEventListener('submit',e=>{e.preventDefault();activeUsername=usernameInput.value.trim().replace(/^@+/, '').toLowerCase();if(!activeUsername){usernameInput.focus();return}const record=demoUsers[activeUsername];if(record&&record.registered){document.getElementById('letterGreeting').textContent='A little space for something heartfelt, @'+activeUsername+'.';showRandomLetterTemplate();showPage('letter')}else{showPage('details')}});
 const picInput=document.getElementById('yourPic'),preview=document.getElementById('picPreview');
 picInput.addEventListener('change',()=>{const file=picInput.files&&picInput.files[0];if(!file){preview.style.display='none';return}preview.src=URL.createObjectURL(file);preview.style.display='block'});
-document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showPage('letter')});
-document.getElementById('downloadLetter').addEventListener('click',()=>{const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200;const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,900,1200);ctx.strokeStyle='#d8e0d3';ctx.lineWidth=2;ctx.strokeRect(34,34,832,1132);ctx.beginPath();ctx.moveTo(66,66);ctx.lineTo(112,66);ctx.moveTo(66,66);ctx.lineTo(66,112);ctx.moveTo(834,1134);ctx.lineTo(834,1088);ctx.moveTo(834,1134);ctx.lineTo(788,1134);ctx.stroke();const a=document.createElement('a');a.download='parcelz-letter.png';a.href=canvas.toDataURL('image/png');a.click()});
+document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showRandomLetterTemplate();showPage('letter')});
+document.getElementById('downloadLetter').addEventListener('click',()=>{const img=document.querySelector('#letterFrame img');if(!img||!img.complete){alert('Please wait until your letter template has loaded.');return}const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');try{ctx.drawImage(img,0,0,canvas.width,canvas.height);const a=document.createElement('a');a.download='parcelz-letter.png';a.href=canvas.toDataURL('image/png');a.click()}catch(err){alert('The template is visible, but this image host does not allow direct image export. Please try again later.')}});
 </script>
 </body>
 </html>
