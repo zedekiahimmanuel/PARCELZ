@@ -281,7 +281,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
   const hx=canvas.width*.102,hy=canvas.height*.849,hw=canvas.width*.266,hh=canvas.height*.035;
   ctx.fillStyle=activeLetterPillColor;ctx.beginPath();ctx.roundRect(hx,hy,hw,hh,hh/2);ctx.fill();
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';let hfs=canvas.width*.021;ctx.font=hfs+'px Poppins';while(ctx.measureText(handle).width>hw*.9&&hfs>5){hfs-=.5;ctx.font=hfs+'px Poppins'}ctx.fillText(handle,hx+hw/2,hy+hh/2,hw*.9);
-  const a=document.createElement('a');a.download='parcelz-letter.png';a.href=canvas.toDataURL('image/png');a.click();
+  const a=document.createElement('a');a.download=(activeUsername||'letter')+'.png';a.href=canvas.toDataURL('image/png');a.click();
  }catch(err){console.error(err);alert('The template host may not allow exporting this image. Please try another template or contact the page owner.')}
 });
 </script>
