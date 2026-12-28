@@ -209,7 +209,7 @@ function showRandomLetterTemplate(){
  img.onload=()=>{frame.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};
  img.src=activeLetterTemplate;composite.appendChild(img);
  const photoFrame=document.createElement('div');photoFrame.className='letter-photo-frame';
- const photo=document.createElement('img');photo.className='letter-photo';photo.alt='';
+ const photo=document.createElement('img');photo.className='letter-photo';photo.alt='';photo.crossOrigin='anonymous';
  const file=picInput.files&&picInput.files[0];
  if(activePhotoSrc){photo.src=activePhotoSrc;}
  else if(file){if(activeLetterObjectUrl)URL.revokeObjectURL(activeLetterObjectUrl);activeLetterObjectUrl=URL.createObjectURL(file);photo.src=activeLetterObjectUrl;}
@@ -232,6 +232,7 @@ document.getElementById('usernameForm').addEventListener('submit',async e=>{
   if(profile){
    activePhotoSrc=profile.src;activeDisplayName=profile.name;
    document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+activeDisplayName+'.';
+   submitButton.disabled=false;submitButton.textContent=originalLabel;
    showRandomLetterTemplate();showPage('letter');return;
   }
  }catch(error){console.warn('Could not check registered Assets profiles:',error)}
