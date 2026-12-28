@@ -295,8 +295,13 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
   ctx.fillStyle='#03210e';ctx.textAlign='center';ctx.textBaseline='middle';
   const previewScale=canvas.width/fr.width;
   const computedNameStyle=getComputedStyle(recipient);
-  ctx.font=computedNameStyle.font.replace(/(\\d+(?:\\.\\d+)?)px/,(_,size)=>(Number(size)*previewScale)+'px');
-  if(!ctx.font||ctx.font==='10px sans-serif')ctx.font=(parseFloat(computedNameStyle.fontSize)*previewScale)+'px Tempting';
+  const previewFontSize=parseFloat(computedNameStyle.fontSize)||38;
+  const previewFontWeight=computedNameStyle.fontWeight||'400';
+  const previewFontStyle=computedNameStyle.fontStyle||'normal';
+  await document.fonts.ready;
+  await document.fonts.load(previewFontWeight+' '+previewFontSize+'px Tempting');
+  ctx.font=previewFontStyle+' '+previewFontWeight+' '+(previewFontSize*previewScale)+'px "Tempting"';
+  ctx.textAlign='center';ctx.textBaseline='middle';
   const nameNode=recipient.firstChild;
   const renderedLines=[];
   if(nameNode&&nameNode.nodeType===Node.TEXT_NODE){
@@ -318,7 +323,7 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
   if(!renderedLines.length)renderedLines.push({text:name,top:recipient.getBoundingClientRect().top,bottom:recipient.getBoundingClientRect().bottom});
   renderedLines.forEach(line=>{
    const y=((line.top+line.bottom)/2-fr.top)/fr.height*canvas.height;
-   ctx.fillText(line.text,nx+nw/2,y,nw*.96);
+   ctx.fillText(line.text,nx+nw/2,y);
   });
   const handle=document.querySelector('#letterFrame .letter-handle')?.textContent||'';
   const hx=canvas.width*.102,hy=canvas.height*.849,hw=canvas.width*.266,hh=canvas.height*.035;
