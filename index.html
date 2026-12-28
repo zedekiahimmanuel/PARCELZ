@@ -91,7 +91,7 @@ h1 .medium{font-weight:500;display:block}h1 .regular{font-weight:400;display:blo
 .letter-recipient{position:absolute;z-index:4;left:39.7%;top:66.8%;width:51.0%;height:16.0%;display:flex;align-items:center;justify-content:center;text-align:center;color:#03210e;font-family:'Tempting',serif;font-size:38px;line-height:1.35;overflow:hidden;overflow-wrap:anywhere;padding:0 2%;}
 .letter-handle{position:absolute;z-index:5;left:10.2%;top:84.9%;width:26.6%;height:3.5%;border-radius:999px;background:#501690;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Poppins',sans-serif;font-size:clamp(6px,1.9vw,10px);font-weight:400;line-height:1;white-space:nowrap;overflow:hidden;padding:0 5px;}
 
-.letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
+.letter-ready-image{display:block;width:100%;height:auto;object-fit:contain;border:0;box-shadow:none}.letter-caption{margin:18px 0 0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#94a08e}
 .download{height:50px;width:100%;margin-top:22px;border:0;border-radius:999px;background:var(--forest);color:#fff;font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;transition:background .2s,transform .2s}
 .download:hover{background:#28563e;transform:translateY(-1px)}
 .letter-area .back{display:block;margin:20px auto 0}
@@ -185,7 +185,7 @@ let activePhotoSrc='';
 let activeDisplayName='';
 let assetProfileFiles=null;
 const ASSET_BRANCH='Assets';
-const LETTER_READY_PROFILES=new Set(['ahyeovn','enamiassa','kawaeruka','phariota','rozra']);
+let activeReadyAssetSrc='';
 const ASSET_TREE_URL='https://api.github.com/repos/zedekiahimmanuel/PARCELZ/git/trees/Assets?recursive=1';
 async function findAssetProfile(username){
  if(!assetProfileFiles){
@@ -201,8 +201,19 @@ async function findAssetProfile(username){
 }
 const letterTemplates=[{src:'./ucapan%20new%20year-yellow.png',pill:'#889016'},{src:'./ucapan%20new%20year-red.png',pill:'#902116'},{src:'./ucapan%20new%20year-purple.png',pill:'#501690'},{src:'./ucapan%20new%20year-blye.png',pill:'#165390'},{src:'./ucapan%20new%20year--.png',pill:'#3d9016'}];
 let activeLetterPillColor='#501690';
+function showReadyAsset(src){
+ const frame=document.getElementById('letterFrame');
+ frame.replaceChildren();
+ document.getElementById('resultCropTools').style.display='none';
+ document.getElementById('resultNameTools').style.display='none';
+ const img=new Image();img.className='letter-ready-image';img.alt='Your finished letter';img.decoding='async';img.crossOrigin='anonymous';
+ img.onload=()=>{frame.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};
+ img.src=src;frame.appendChild(img);
+}
 function showRandomLetterTemplate(){
  const frame=document.getElementById('letterFrame');
+ document.getElementById('resultCropTools').style.display='block';
+ document.getElementById('resultNameTools').style.display='block';
  const selectedTemplate=letterTemplates[Math.floor(Math.random()*letterTemplates.length)];activeLetterTemplate=selectedTemplate.src;activeLetterPillColor=selectedTemplate.pill;
  frame.replaceChildren();
  resetCrop();const composite=document.createElement('div');composite.className='letter-composite';
@@ -227,14 +238,14 @@ document.getElementById('usernameForm').addEventListener('submit',async e=>{
  const submitButton=e.currentTarget.querySelector('button[type="submit"]');
  const originalLabel=submitButton.textContent;
  submitButton.disabled=true;submitButton.textContent='CHECKING...';
- activePhotoSrc='';activeDisplayName='';
+ activePhotoSrc='';activeDisplayName='';activeReadyAssetSrc='';
  try{
   const profile=await findAssetProfile(activeUsername);
-  if(profile&&LETTER_READY_PROFILES.has(activeUsername)){
-   activePhotoSrc=profile.src;activeDisplayName=profile.name;
-   document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+activeDisplayName+'.';
+  if(profile){
+   activeReadyAssetSrc=profile.src;activeDisplayName=profile.name;
+   document.getElementById('letterGreeting').textContent='Your finished letter is ready, '+activeDisplayName+'.';
    submitButton.disabled=false;submitButton.textContent=originalLabel;
-   showRandomLetterTemplate();showPage('letter');return;
+   showReadyAsset(profile.src);showPage('letter');return;
   }
  }catch(error){console.warn('Could not check registered Assets profiles:',error)}
  showPage('details');
@@ -262,6 +273,12 @@ letterFrame.addEventListener('pointerup',stopCrop);letterFrame.addEventListener(
 document.getElementById('cropReset').addEventListener('click',resetCrop);
 document.getElementById('detailsForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('yourName').value.trim();if(!name||!picInput.files.length)return;activeDisplayName=name;activePhotoSrc='';document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+name+'.';showRandomLetterTemplate();showPage('letter')});
 document.getElementById('downloadLetter').addEventListener('click',async()=>{
+ if(activeReadyAssetSrc){
+  const image=document.querySelector('#letterFrame .letter-ready-image');
+  if(!image||!image.complete||!image.naturalWidth){alert('Please wait until your letter image has loaded.');return}
+  try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);const a=document.createElement('a');a.download=(activeUsername||'letter')+'.png';a.href=canvas.toDataURL('image/png');a.click()}catch(err){console.error(err);alert('This image could not be exported. Please try again.')}
+  return;
+ }
  const template=document.querySelector('#letterFrame .letter-template');
  const photo=document.querySelector('#letterFrame .letter-photo');
  if(!template||!template.complete||!template.naturalWidth){alert('Please wait until your letter template has loaded.');return}
