@@ -293,7 +293,33 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
   const nr=recipient?.getBoundingClientRect();const fr=template.getBoundingClientRect();
   const nx=(nr.left-fr.left)/fr.width*canvas.width,ny=(nr.top-fr.top)/fr.height*canvas.height,nw=nr.width/fr.width*canvas.width,nh=nr.height/fr.height*canvas.height;
   ctx.fillStyle='#03210e';ctx.textAlign='center';ctx.textBaseline='middle';
-  const previewScale=canvas.width/fr.width;let fs=Math.max(12,Math.min(50,parseFloat(getComputedStyle(recipient).fontSize)||38))*previewScale;let lines=[];const makeNameLines=()=>{const words=name.split(/\s+/);const out=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>nw*.94&&line){out.push(line);line=word}else line=test}if(line)out.push(line);return out};ctx.font=fs+'px Tempting';lines=makeNameLines();while(fs>12&&(lines.some(part=>ctx.measureText(part).width>nw*.94)||lines.length*fs*.92>nh*.9)){fs-=1;ctx.font=fs+'px Tempting';lines=makeNameLines()}const lineH=fs*1.35,total=lineH*lines.length;lines.forEach((part,i)=>ctx.fillText(part,nx+nw/2,ny+nh/2-total/2+lineH*(i+.5),nw*.94));
+  const previewScale=canvas.width/fr.width;
+  const computedNameStyle=getComputedStyle(recipient);
+  ctx.font=computedNameStyle.font.replace(/(\\d+(?:\\.\\d+)?)px/,(_,size)=>(Number(size)*previewScale)+'px');
+  if(!ctx.font||ctx.font==='10px sans-serif')ctx.font=(parseFloat(computedNameStyle.fontSize)*previewScale)+'px Tempting';
+  const nameNode=recipient.firstChild;
+  const renderedLines=[];
+  if(nameNode&&nameNode.nodeType===Node.TEXT_NODE){
+   const range=document.createRange();
+   let currentTop=null,currentText='';
+   for(let i=0;i<nameNode.textContent.length;i++){
+    range.setStart(nameNode,i);range.setEnd(nameNode,i+1);
+    const rects=range.getClientRects();
+    if(!rects.length)continue;
+    const rect=rects[0];
+    if(currentTop===null||Math.abs(rect.top-currentTop)>1.5){
+     if(currentText.trim())renderedLines.push({text:currentText.trim(),top:currentTop,bottom:rect.top});
+     currentTop=rect.top;currentText='';
+    }
+    currentText+=nameNode.textContent[i];
+    if(i===nameNode.textContent.length-1&&currentText.trim())renderedLines.push({text:currentText.trim(),top:currentTop,bottom:rect.bottom});
+   }
+  }
+  if(!renderedLines.length)renderedLines.push({text:name,top:recipient.getBoundingClientRect().top,bottom:recipient.getBoundingClientRect().bottom});
+  renderedLines.forEach(line=>{
+   const y=((line.top+line.bottom)/2-fr.top)/fr.height*canvas.height;
+   ctx.fillText(line.text,nx+nw/2,y,nw*.96);
+  });
   const handle=document.querySelector('#letterFrame .letter-handle')?.textContent||'';
   const hx=canvas.width*.102,hy=canvas.height*.849,hw=canvas.width*.266,hh=canvas.height*.035;
   ctx.fillStyle=activeLetterPillColor;ctx.beginPath();ctx.roundRect(hx,hy,hw,hh,hh/2);ctx.fill();
