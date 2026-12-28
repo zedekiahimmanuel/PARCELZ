@@ -301,18 +301,18 @@ document.getElementById('downloadLetter').addEventListener('click',async()=>{
   const renderedLines=[];
   if(nameNode&&nameNode.nodeType===Node.TEXT_NODE){
    const range=document.createRange();
-   let currentTop=null,currentText='';
+   let currentTop=null,currentBottom=null,currentText='';
    for(let i=0;i<nameNode.textContent.length;i++){
     range.setStart(nameNode,i);range.setEnd(nameNode,i+1);
     const rects=range.getClientRects();
     if(!rects.length)continue;
     const rect=rects[0];
     if(currentTop===null||Math.abs(rect.top-currentTop)>1.5){
-     if(currentText.trim())renderedLines.push({text:currentText.trim(),top:currentTop,bottom:rect.top});
-     currentTop=rect.top;currentText='';
+     if(currentText.trim())renderedLines.push({text:currentText.trim(),top:currentTop,bottom:currentBottom});
+     currentTop=rect.top;currentBottom=rect.bottom;currentText='';
     }
-    currentText+=nameNode.textContent[i];
-    if(i===nameNode.textContent.length-1&&currentText.trim())renderedLines.push({text:currentText.trim(),top:currentTop,bottom:rect.bottom});
+    currentText+=nameNode.textContent[i];currentBottom=rect.bottom;
+    if(i===nameNode.textContent.length-1&&currentText.trim())renderedLines.push({text:currentText.trim(),top:currentTop,bottom:currentBottom});
    }
   }
   if(!renderedLines.length)renderedLines.push({text:name,top:recipient.getBoundingClientRect().top,bottom:recipient.getBoundingClientRect().bottom});
