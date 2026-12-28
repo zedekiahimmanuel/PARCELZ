@@ -185,18 +185,19 @@ let activePhotoSrc='';
 let activeDisplayName='';
 let assetProfileFiles=null;
 const ASSET_BRANCH='Assets';
+const LETTER_READY_PROFILES=new Set(['ahyeovn','enamiassa','kawaeruka','phariota','rozra']);
 const ASSET_TREE_URL='https://api.github.com/repos/zedekiahimmanuel/PARCELZ/git/trees/Assets?recursive=1';
 async function findAssetProfile(username){
  if(!assetProfileFiles){
   const response=await fetch(ASSET_TREE_URL,{headers:{Accept:'application/vnd.github+json'}});
   if(!response.ok)throw new Error('Could not read the Assets branch');
   const data=await response.json();
-  assetProfileFiles=(data.tree||[]).filter(item=>item.type==='blob'&&/\\.(jpe?g|png|webp|gif)$/i.test(item.path));
+  assetProfileFiles=(data.tree||[]).filter(item=>item.type==='blob'&&/\.(jpe?g|png|webp|gif)$/i.test(item.path));
  }
- const match=assetProfileFiles.find(item=>item.path.split('/').pop().replace(/\\.[^.]+$/,'').toLowerCase()===username.toLowerCase());
+ const match=assetProfileFiles.find(item=>item.path.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase()===username.toLowerCase());
  if(!match)return null;
  const filename=match.path.split('/').pop();
- return {name:filename.replace(/\\.[^.]+$/,''),src:'https://raw.githubusercontent.com/zedekiahimmanuel/PARCELZ/Assets/'+match.path.split('/').map(encodeURIComponent).join('/')};
+ return {name:filename.replace(/\.[^.]+$/,''),src:'https://raw.githubusercontent.com/zedekiahimmanuel/PARCELZ/Assets/'+match.path.split('/').map(encodeURIComponent).join('/')};
 }
 const letterTemplates=[{src:'./ucapan%20new%20year-yellow.png',pill:'#889016'},{src:'./ucapan%20new%20year-red.png',pill:'#902116'},{src:'./ucapan%20new%20year-purple.png',pill:'#501690'},{src:'./ucapan%20new%20year-blye.png',pill:'#165390'},{src:'./ucapan%20new%20year--.png',pill:'#3d9016'}];
 let activeLetterPillColor='#501690';
@@ -229,7 +230,7 @@ document.getElementById('usernameForm').addEventListener('submit',async e=>{
  activePhotoSrc='';activeDisplayName='';
  try{
   const profile=await findAssetProfile(activeUsername);
-  if(profile){
+  if(profile&&LETTER_READY_PROFILES.has(activeUsername)){
    activePhotoSrc=profile.src;activeDisplayName=profile.name;
    document.getElementById('letterGreeting').textContent='A little space for something heartfelt, '+activeDisplayName+'.';
    submitButton.disabled=false;submitButton.textContent=originalLabel;
