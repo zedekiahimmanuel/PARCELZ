@@ -194,7 +194,7 @@ async function findAssetProfile(username){
   const data=await response.json();
   assetProfileFiles=(data.tree||[]).filter(item=>item.type==='blob'&&/\.(jpe?g|png|webp|gif)$/i.test(item.path));
  }
- const match=assetProfileFiles.find(item=>item.path.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase()===username.toLowerCase());
+ const match=assetProfileFiles.find(item=>item.path.split('/').pop().replace(/^@/,'').replace(/\.[^.]+$/,'').toLowerCase()===username.replace(/^@/,'').toLowerCase());
  if(!match)return null;
  const filename=match.path.split('/').pop();
  return {name:filename.replace(/\.[^.]+$/,''),src:'https://raw.githubusercontent.com/zedekiahimmanuel/PARCELZ/Assets/'+match.path.split('/').map(encodeURIComponent).join('/')};
